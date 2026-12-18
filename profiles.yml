@@ -1,0 +1,7 @@
+finance_close:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: finance_close.duckdb
+      threads: 2

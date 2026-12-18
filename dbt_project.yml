@@ -1,0 +1,14 @@
+name: finance_close
+version: '1.0.0'
+config-version: 2
+profile: finance_close
+model-paths: ['models']
+seed-paths: ['seeds']
+test-paths: ['tests']
+clean-targets: ['target', 'dbt_packages']
+seeds:
+  finance_close:
+    close_inputs:
+      +column_types:
+        month_start: date
+        amount_eur: decimal(18, 2)

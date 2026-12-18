@@ -1,0 +1,30 @@
+# Monthly close: budget vs. actual
+
+A dbt + DuckDB portfolio exercise for reviewing monthly spend after close. All amounts, departments and source rows are fictional. AI-assisted development; no client or employer data is used.
+
+## What the model answers
+
+At the month × department × expense category level, how much did we spend, how far are we from budget, and which rows need review? All amounts are EUR. Expenses are positive; a positive variance means overspend. Multiple actual postings roll up to one comparison row. A missing budget or missing actual stays NULL rather than turning into a false zero. An explicit zero budget is kept, but its variance percentage is undefined.
+
+## Run locally
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+dbt seed --profiles-dir .
+dbt run --profiles-dir .
+dbt test --profiles-dir .
+```
+
+One included exception is repeated hosting overspend in Operations: December actual spend was €1,300 against €1,000 budget, a €300 (30%) unfavorable variance. The model identifies the variance; the ledger alone does not show its cause. Review unbudgeted spend and missing actuals separately from the overspend ranking.
+
+```sql
+select month_start, department, expense_category, budget_eur,
+       actual_eur, variance_eur, variance_pct, review_status
+from main.budget_vs_actual
+where month_start = date '2026-12-01'
+order by variance_eur desc nulls last;
+```
+
+The fixture includes partial coverage, split postings, and a zero budget. The tests check the expected comparison rows in both directions and reconcile actual and budget amounts back to the source. This is an expense-only example, not a full close with accruals, foreign exchange or a revenue P&L.
