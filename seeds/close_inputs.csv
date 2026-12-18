@@ -1,0 +1,16 @@
+month_start,department,expense_category,scenario,amount_eur
+2026-11-01,Operations,Hosting,budget,1000.00
+2026-11-01,Operations,Hosting,actual,1115.50
+2026-11-01,Sales,Travel,budget,700.00
+2026-11-01,Sales,Travel,actual,610.00
+2026-12-01,Operations,Hosting,budget,1000.00
+2026-12-01,Operations,Hosting,actual,850.25
+2026-12-01,Operations,Hosting,actual,449.75
+2026-12-01,Sales,Travel,budget,700.00
+2026-12-01,Sales,Travel,actual,630.00
+2026-12-01,Finance,Software,budget,300.00
+2026-12-01,Finance,Training,actual,95.00
+2026-12-01,Sales,Events,budget,0.00
+2026-12-01,Sales,Events,actual,50.00
+2026-12-01,Finance,Audit,budget,250.00
+2026-12-01,Finance,Audit,actual,250.00
