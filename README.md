@@ -28,3 +28,19 @@ order by variance_eur desc nulls last;
 ```
 
 The fixture includes partial coverage, split postings, and a zero budget. The tests check the expected comparison rows in both directions and reconcile actual and budget amounts back to the source. This is an expense-only example, not a full close with accruals, foreign exchange or a revenue P&L.
+
+## Monthly reviewer summary
+
+This AI-assisted extension of the fictional finance exercise turns the detailed expense rows into a one-row-per-month review. Run `dbt build --profiles-dir .` and query:
+
+```sql
+select month_start, comparable_lines, close_lines, comparable_variance_eur,
+       comparable_variance_pct, actual_without_budget_eur,
+       budget_without_actual_eur, zero_budget_spend_eur
+from main.monthly_close_review
+order by month_start;
+```
+
+In December, 4 of 6 lines are comparable. Those four total €2,230 actual against €1,950 budget, or €280 over (+14.36%). Review the €95 actual without a budget and the €300 budget without an actual separately. The €50 posted against an explicit zero budget is already in the comparable variance; the dedicated flag is for triage, not a separate amount to add.
+
+A comparable line has both an actual and a budget. The monthly percentage is the comparable variance divided by the comparable budget, not an average of individual line percentages. Amounts for an absent bucket remain NULL. If a month has no comparable budget or its comparable budget totals zero, the comparable percentage is undefined.
