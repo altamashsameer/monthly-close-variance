@@ -29,6 +29,17 @@ order by variance_eur desc nulls last;
 
 The fixture includes partial coverage, split postings, and a zero budget. The tests check the expected comparison rows in both directions and reconcile actual and budget amounts back to the source. This is an expense-only example, not a full close with accruals, foreign exchange or a revenue P&L.
 
+## Exception ranking
+
+`variance_exceptions` ranks the unfavorable lines within each month and shows how much of that month's overspend each one explains. It ranks only lines with both a budget and an actual, keeps spend against a zero budget as a tagged row, and leaves missing pairs to the monthly review. [exception_ranking.md](exception_ranking.md) covers the rules and their limits.
+
+```sql
+select month_start, rank_in_month, department, expense_category,
+       variance_eur, share_of_month_unfavorable_pct, exception_type
+from main.variance_exceptions
+order by month_start, rank_in_month;
+```
+
 ## Monthly reviewer summary
 
 This AI-assisted extension of the fictional finance exercise turns the detailed expense rows into a one-row-per-month review. Run `dbt build --profiles-dir .` and query:
