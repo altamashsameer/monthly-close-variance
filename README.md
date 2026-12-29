@@ -29,6 +29,21 @@ order by variance_eur desc nulls last;
 
 The fixture includes partial coverage, split postings, and a zero budget. The tests check the expected comparison rows in both directions and reconcile actual and budget amounts back to the source. This is an expense-only example, not a full close with accruals, foreign exchange or a revenue P&L.
 
+## Close dashboard
+
+`dashboard.py` renders one local HTML page from the built DuckDB database: each month's comparable variance, how many lines are comparable, the coverage gaps, and the ranked exceptions.
+
+```sh
+dbt build --profiles-dir .
+python dashboard.py
+```
+
+Open `dashboard.html`. The script needs the `duckdb` Python package, which `dbt-duckdb` already installs, and it writes nothing except the page you name. Nothing is hosted and no data leaves the machine. The preview below is generated from the fictional seed data.
+
+![Close dashboard showing November and December with coverage gaps and ranked exceptions](close-dashboard.png)
+
+`python -m unittest test_dashboard -v` covers the amount formatting, coverage wording, ordering, label escaping and the read from a built database.
+
 ## Exception ranking
 
 `variance_exceptions` ranks the unfavorable lines within each month and shows how much of that month's overspend each one explains. It ranks only lines with both a budget and an actual, keeps spend against a zero budget as a tagged row, and leaves missing pairs to the monthly review. [exception_ranking.md](exception_ranking.md) covers the rules and their limits.
