@@ -1,0 +1,55 @@
+version: 2
+
+seeds:
+  - name: close_inputs
+    description: Fictional monthly budget and actual postings, one row per month, line and scenario.
+    columns:
+      - name: month_start
+        description: First day of the close month.
+        tests:
+          - not_null
+      - name: department
+        tests:
+          - not_null
+      - name: expense_category
+        tests:
+          - not_null
+      - name: scenario
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['budget', 'actual']
+      - name: amount_eur
+        description: Positive EUR amount for the row's scenario.
+        tests:
+          - not_null
+
+models:
+  - name: budget_vs_actual
+    description: One row per month, department and expense category, with a variance and a review status.
+    columns:
+      - name: review_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['missing_budget', 'missing_actual', 'zero_budget_with_spend',
+                         'over_budget', 'under_budget', 'on_budget']
+      - name: variance_eur
+        description: Actual minus budget. NULL when either side is missing.
+  - name: monthly_close_review
+    description: One row per close month with comparable totals and coverage gaps.
+    columns:
+      - name: month_start
+        tests:
+          - unique
+          - not_null
+  - name: variance_exceptions
+    description: Ranked unfavorable lines per month, tagged by exception type.
+    columns:
+      - name: exception_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['over_budget', 'zero_budget_spend']
