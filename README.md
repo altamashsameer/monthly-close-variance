@@ -29,6 +29,16 @@ order by variance_eur desc nulls last;
 
 The fixture includes partial coverage, split postings, and a zero budget. The tests check the expected comparison rows in both directions and reconcile actual and budget amounts back to the source. This is an expense-only example, not a full close with accruals, foreign exchange or a revenue P&L.
 
+## Data tests
+
+`models/schema.yml` adds generic tests: the seed's key columns are not null, `scenario` only takes `budget` or `actual`, `review_status` and `exception_type` only take the values the models document, and `monthly_close_review` holds one row per month. `tests/assert_one_budget_per_line.sql` covers the failure the generic tests miss: a duplicated budget row. Two budgets on one line would double that budget and make its variance look favorable, while every other test still passed. It fails on a seeded duplicate.
+
+```sh
+dbt build --profiles-dir .
+```
+
+The build now runs 16 data tests alongside the three models; all pass on the checked-in seed data.
+
 ## Close dashboard
 
 `dashboard.py` renders one local HTML page from the built DuckDB database: each month's comparable variance, how many lines are comparable, the coverage gaps, and the ranked exceptions.
